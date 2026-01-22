@@ -1,0 +1,10 @@
+{
+  "name": "Avalanche Arcana - Pixel Quest",
+  "description": "A Web3-ready pixel art game concept for the Avalanche Build Games program, featuring NFT crafting, resource farming, and tokenomics simulation.",
+  "version": "1.0.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/avalanche-arcana"
+  },
+  "requestFramePermissions": []
+}

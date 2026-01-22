@@ -1,0 +1,26 @@
+
+{
+  "name": "avalanche-arcana",
+  "version": "1.0.0",
+  "description": "A Web3-ready pixel art game concept for the Avalanche Build Games program.",
+  "main": "index.html",
+  "dependencies": {
+    "@google/genai": "^1.38.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.1",
+    "typescript": "^5.0.0"
+  },
+  "keywords": [
+    "avalanche",
+    "rpg",
+    "web3",
+    "nft",
+    "pixel-art",
+    "gaming"
+  ],
+  "author": "Avalanche Builder",
+  "license": "MIT"
+}
