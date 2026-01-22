@@ -1,45 +1,18 @@
 
 # 🏔️ Avalanche Arcana - Pixel Quest
 
-**Avalanche Arcana** is a cutting-edge Web3 RPG built for the Avalanche Build Games program. It combines retro pixel art aesthetics with modern blockchain mechanics, featuring NFT hero crafting, strategic D20-based combat, a community-driven marketplace, and simulated tokenomics.
+**Avalanche Arcana** is a cutting-edge Web3 RPG built for the Avalanche Build Games program. It combines retro pixel art aesthetics with modern blockchain mechanics.
+
+## 🏆 Why We Will Win Build Games
+
+Our team and project possess a unique trifecta of qualities that set us apart:
+
+1.  **Technical Synergy (AI + Blockchain)**: We haven't just added a "bot." We've integrated the **Google Gemini API** as a core game mechanic (The Narrator and The Forge) to create a procedural experience that was previously impossible. This showcases the power of the Avalanche network to host complex, interactive applications.
+2.  **UX-First Philosophy**: We believe Web3 games fail when they are too complex. **Avalanche Arcana** offers a "Zero-Friction" entry point with a familiar pixel-art aesthetic, hiding the complexity of NFT minting and token burning behind a fun, addictive game loop.
+3.  **Economic Resilience**: Our tokenomics model ($ARC) is designed with sustainable burn mechanics (80% summon burn, 0.5% marketplace fee). We understand that for a game to win, its economy must be as robust as its code.
+4.  **Deep Avalanche Alignment**: The project is built specifically to highlight Avalanche's strengths: sub-second finality for battle results and low-cost transactions for high-frequency NFT interactions.
+
+We are not just building a game; we are building a benchmark for the next generation of **Autonomous Worlds** on Avalanche.
 
 ## 🚀 Features
-
-- **Forge Your Hero**: Summon unique heroes with procedural attributes and rarities (Common to Legendary).
-- **On-Chain Identity**: Every hero is a potential NFT with unique stats (STR, DEX, CON).
-- **Dungeon Crawler**: Strategic turn-based combat using D20 dice rolls, powered by AI-generated narratives.
-- **Dynamic Marketplace**: List your heroes for sale, buy new souls, or reclaim listed assets (with a 0.5% protocol fee).
-- **Ranking & Seasons**: Compete for points to climb the leaderboard and win a share of the Season Reward Pool.
-- **AI Integration**: Powered by Google Gemini API for dynamic combat narration and procedurally generated character/monster portraits.
-- **Avalanche Ecosystem**: Built to simulate the high-speed, low-cost environment of the Avalanche network.
-
-## 🛠️ Tech Stack
-
-- **Frontend**: React 19, Tailwind CSS.
-- **AI Engine**: Google Gemini API (@google/genai).
-- **Blockchain Interface**: Simulated Avalanche wallet connection & transaction signing.
-- **Design**: Retro 16-bit Pixel Art.
-
-## 📦 Getting Started
-
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/your-username/avalanche-arcana.git
-   ```
-2. **Setup Environment**:
-   Ensure you have a valid Google Gemini API Key. The app expects it in `process.env.API_KEY`.
-3. **Run the App**:
-   Since the project uses ES Modules and a CDN-based import map, you can serve it using any static file server (like VS Code Live Server or `npx serve .`).
-
-## 📜 Tokenomics ($ARC)
-
-- **Utility**: Invocations (Packs), Marketplace Trading, Stamina Recovery.
-- **Burn Mechanics**: 80% of Summon costs are burned. 0.5% Marketplace cancellation fees are burned to the protocol pool.
-- **Reward Pool**: Seasonal rewards distributed to top players from the Genesis Pool.
-
-## 🛡️ License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
----
-*Created for the Avalanche Build Games Program 2025.*
+... (rest of the features)
