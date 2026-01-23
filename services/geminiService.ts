@@ -5,6 +5,7 @@ import { GoogleGenAI } from "@google/genai";
  */
 export async function getNarratorCommentary(action: string, result: number, isCritical: boolean) {
   try {
+    // Initialize inside the function to avoid early crashes if process.env.API_KEY is missing
     const ai = new GoogleGenAI({ apiKey: process.env.API_KEY || '' });
     const prompt = `Você é um mestre de RPG medieval. Narre brevemente (máximo 15 palavras) uma ação de ${action} que resultou em ${result} de dano. ${isCritical ? 'Foi um acerto crítico!' : ''}`;
     
@@ -12,15 +13,15 @@ export async function getNarratorCommentary(action: string, result: number, isCr
       model: 'gemini-3-flash-preview',
       contents: prompt,
       config: { 
-        maxOutputTokens: 50,
-        thinkingConfig: { thinkingBudget: 0 } // Batalha rápida, não precisa de muito "thinking"
+        maxOutputTokens: 100,
+        thinkingConfig: { thinkingBudget: 0 } 
       }
     });
     
     return response.text || "Um golpe formidável ecoa pela arena!";
   } catch (error) {
     console.error("Gemini Error:", error);
-    return "Um golpe formidável ecoa pela arena!";
+    return "O impacto do seu golpe faz a terra tremer!";
   }
 }
 
@@ -34,12 +35,12 @@ export async function getCardLore(name: string, rarity: string) {
       model: 'gemini-3-flash-preview',
       contents: `Crie uma lore épica de 1 frase para uma carta de RPG chamada '${name}' de raridade '${rarity}'.`,
       config: { 
-        maxOutputTokens: 50,
-        thinkingConfig: { thinkingBudget: 25 }
+        maxOutputTokens: 100,
+        thinkingConfig: { thinkingBudget: 0 }
       }
     });
     return response.text || "Forjada nas chamas da rede Avalanche.";
   } catch (error) {
-    return "Forjada nas chamas da rede Avalanche.";
+    return "Uma lenda esquecida renasce na Subnet.";
   }
 }

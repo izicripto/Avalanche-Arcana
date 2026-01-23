@@ -51,7 +51,7 @@ export default function App() {
       setView('town');
     } catch (err) {
       console.error("Connection error", err);
-      alert("Erro ao conectar carteira.");
+      alert("Erro ao conectar carteira. Verifique se ela está desbloqueada.");
     } finally {
       setIsActionLoading(false);
     }
@@ -83,23 +83,24 @@ export default function App() {
     const damage = Math.floor(Math.random() * 20) + 5;
     const isCritical = damage > 18;
     
-    // Mostra o log imediatamente antes da IA responder para não parecer travado
+    // Add local log immediately
     setBattle(prev => ({
       ...prev,
       enemy: { ...prev.enemy!, hp: Math.max(0, prev.enemy!.hp - damage) },
       logs: [`Você causou ${damage} de dano!`, ...prev.logs].slice(0, 5),
     }));
 
-    // Busca comentário da IA
-    const commentary = await getNarratorCommentary(gameState.activeHero?.characterClass || 'Warrior', damage, isCritical);
-    
-    setBattle(prev => ({
-      ...prev,
-      logs: [commentary, ...prev.logs].slice(0, 5),
-      isFinished: prev.enemy!.hp <= 0
-    }));
+    // Fetch AI commentary
+    getNarratorCommentary(gameState.activeHero?.characterClass || 'Warrior', damage, isCritical)
+      .then(commentary => {
+        setBattle(prev => ({
+          ...prev,
+          logs: [commentary, ...prev.logs].slice(0, 5),
+          isFinished: prev.enemy ? prev.enemy.hp <= 0 : true
+        }));
+      });
 
-    if (battle.enemy!.hp <= 0) {
+    if (battle.enemy!.hp - damage <= 0) {
       setGameState(prev => ({ ...prev, tokens: prev.tokens + (battle.enemy?.reward || 0) }));
     }
   };
@@ -114,8 +115,8 @@ export default function App() {
             <div className="w-24 h-24 bg-red-600 mx-auto pixel-border border-white flex items-center justify-center text-5xl font-black mb-12 float-anim shadow-[0_0_30px_rgba(220,38,38,0.3)]">A</div>
             <h1 className="text-3xl md:text-5xl font-black mb-8 logo-glow uppercase tracking-tighter">Avalanche Arcana</h1>
             <p className="text-[10px] md:text-[12px] text-zinc-400 max-w-3xl mx-auto leading-loose mb-16 uppercase tracking-widest">
-              RPG Pixel Art construído para o <span className="text-red-500 font-bold underline">Avalanche Build Games</span>.<br/>
-              NFTs Dinâmicos, Subnets e Narrativa por Inteligência Artificial.
+              Pixel RPG construído para o <span className="text-red-500 font-bold underline">Avalanche Build Games</span>.<br/>
+              NFTs Dinâmicos, Subnets e Narrativa por IA.
             </p>
             <div className="flex flex-wrap justify-center gap-10">
               <button onClick={connectWallet} className="pixel-button bg-red-600 px-12 py-7 text-[12px] font-bold uppercase hover:bg-red-500 shadow-lg">
@@ -128,21 +129,21 @@ export default function App() {
         <section className="bg-black py-24 px-6 border-b border-zinc-900">
           <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-16">
             <div className="card-gradient p-10 pixel-border border-zinc-800">
-              <div className="text-yellow-500 text-3xl mb-8">⚔️ IA RPG MASTER</div>
+              <div className="text-yellow-500 text-3xl mb-8">⚔️ IA MASTER</div>
               <p className="text-[8px] text-zinc-500 uppercase leading-relaxed">
                 Google Gemini narra suas batalhas criando uma experiência única a cada turno.
               </p>
             </div>
             <div className="card-gradient p-10 pixel-border border-zinc-800">
-              <div className="text-purple-500 text-3xl mb-8">💎 NFT HEROES</div>
+              <div className="text-purple-500 text-3xl mb-8">💎 NFT ASSETS</div>
               <p className="text-[8px] text-zinc-500 uppercase leading-relaxed">
-                Heróis registrados na rede Avalanche com atributos e raridades evolutivas.
+                Personagens registrados na Avalanche com atributos e raridades evolutivas.
               </p>
             </div>
             <div className="card-gradient p-10 pixel-border border-zinc-800">
-              <div className="text-green-500 text-3xl mb-8">⛏️ SUB-NET FARM</div>
+              <div className="text-green-500 text-3xl mb-8">⛏️ TOKEN FARM</div>
               <p className="text-[8px] text-zinc-500 uppercase leading-relaxed">
-                Mineração passiva de tokens $ARC baseada no poder total da sua guilda.
+                Mineração passiva de tokens $ARC baseada no poder da sua guilda.
               </p>
             </div>
           </div>
@@ -150,7 +151,7 @@ export default function App() {
 
         <footer className="py-20 px-6 bg-black text-center">
           <div className="text-[8px] text-zinc-700 uppercase tracking-widest leading-loose">
-            Avalanche Build Games 2024 • Desenvolvido com Core Wallet
+            Avalanche Build Games 2024 • Powered by Core Wallet
           </div>
         </footer>
       </div>
@@ -238,7 +239,7 @@ export default function App() {
             <div className="p-20 bg-zinc-900/60 pixel-border border-green-800 max-w-xl mx-auto backdrop-blur-sm">
                <div className="text-[28px] font-black mb-8">🪙 { (gameState.inventory.length * 15).toFixed(0) } / HR</div>
                <div className="text-[8px] text-zinc-500 uppercase leading-loose mb-12">
-                 Seus heróis estão trabalhando nas subnets para minerar tokens ARC.
+                 Seus heróis estão minerando tokens ARC na Subnet.
                </div>
                <button onClick={() => setView('town')} className="bg-zinc-800 px-12 py-6 text-[10px] pixel-button border-2 border-white uppercase hover:bg-zinc-700">Voltar</button>
             </div>
