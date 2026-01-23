@@ -52,6 +52,16 @@
       50% { transform: translateY(-10px); }
     }
     .float-anim { animation: float 3s ease-in-out infinite; }
+    
+    .loading-shimmer {
+      background: linear-gradient(90deg, #111 25%, #222 50%, #111 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite linear;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
   </style>
 <script type="importmap">
 {
