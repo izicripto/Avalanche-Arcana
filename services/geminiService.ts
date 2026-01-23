@@ -2,11 +2,12 @@ import { GoogleGenAI } from "@google/genai";
 
 /**
  * Generates a high-quality pixel art image using Gemini Flash Image.
+ * Focused on the requested 32-bit RPG portrait style.
  */
 export async function generatePixelArtImage(prompt: string) {
   const apiKey = process.env.API_KEY;
   if (!apiKey) {
-    console.warn("API_KEY missing for image generation. Using placeholder.");
+    console.warn("API_KEY missing for image generation.");
     return null;
   }
 
@@ -22,9 +23,11 @@ export async function generatePixelArtImage(prompt: string) {
       }
     });
 
-    for (const part of response.candidates?.[0]?.content?.parts || []) {
-      if (part.inlineData) {
-        return `data:image/png;base64,${part.inlineData.data}`;
+    if (response.candidates && response.candidates[0].content.parts) {
+      for (const part of response.candidates[0].content.parts) {
+        if (part.inlineData) {
+          return `data:image/png;base64,${part.inlineData.data}`;
+        }
       }
     }
     return null;
@@ -39,43 +42,23 @@ export async function generatePixelArtImage(prompt: string) {
  */
 export async function getNarratorCommentary(action: string, result: number, isCritical: boolean) {
   const apiKey = process.env.API_KEY;
-  if (!apiKey) return "Um golpe formidável que ecoa pelos confins da arena!";
+  if (!apiKey) return "Um golpe formidável ecoa pela arena!";
 
   try {
     const ai = new GoogleGenAI({ apiKey });
-    const prompt = `Você é um mestre de RPG medieval. Narre brevemente (máximo 15 palavras) uma ação de ${action} que resultou em ${result} de dano. ${isCritical ? 'Foi um acerto crítico!' : ''}`;
+    const prompt = `Você é um mestre de RPG medieval. Narre brevemente (máximo 12 palavras) uma ação de ${action} que causou ${result} de dano. ${isCritical ? 'Foi um acerto crítico!' : ''}`;
     
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
       config: { 
-        maxOutputTokens: 100,
+        maxOutputTokens: 60,
         thinkingConfig: { thinkingBudget: 0 } 
       }
     });
     
-    return response.text || "O impacto do seu golpe faz a terra tremer!";
+    return response.text || "O inimigo recua perante sua força!";
   } catch (error) {
     return "Um ataque preciso que desafia o destino!";
-  }
-}
-
-export async function getCardLore(name: string, rarity: string) {
-  const apiKey = process.env.API_KEY;
-  if (!apiKey) return "Uma lenda esquecida renasce na Subnet.";
-
-  try {
-    const ai = new GoogleGenAI({ apiKey });
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: `Crie uma lore épica de 1 frase para uma carta de RPG chamada '${name}' de raridade '${rarity}'.`,
-      config: { 
-        maxOutputTokens: 100,
-        thinkingConfig: { thinkingBudget: 0 }
-      }
-    });
-    return response.text || "Forjada nas chamas da rede Avalanche.";
-  } catch (error) {
-    return "Uma relíquia de tempos antigos protegida pela blockchain.";
   }
 }
