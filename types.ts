@@ -24,6 +24,7 @@ export interface Card {
   image: string;
   isRolling: boolean;
   owner?: string;
+  lastFarmClaim?: number;
 }
 
 export interface Listing {
@@ -31,21 +32,6 @@ export interface Listing {
   card: Card;
   price: number;
   seller: string;
-}
-
-export interface RankingEntry {
-  address: string;
-  points: number;
-  isPlayer: boolean;
-}
-
-export interface GameAnalytics {
-  totalTokensMinted: number;
-  totalTokensBurned: number;
-  totalNftsMinted: number;
-  totalNftsBurned: number;
-  rejectionBurns: number;
-  marketplaceFees: number;
 }
 
 export interface GameState {
@@ -57,25 +43,29 @@ export interface GameState {
   totalBattles: number;
   walletAddress: string | null;
   hasClaimedAirdrop: boolean;
-  analytics: GameAnalytics;
   rankingPoints: number;
   seasonPool: number;
+  analytics: {
+    totalTokensMinted: number;
+    totalTokensBurned: number;
+    totalNftsMinted: number;
+    totalNftsBurned: number;
+    rejectionBurns: number;
+    marketplaceFees: number;
+  };
 }
 
 export interface BattleState {
-  playerHero: Card | null;
   enemy: {
     name: string;
     type: EnemyType;
     hp: number;
     maxHp: number;
     atk: number;
-    def: number;
     image: string;
     reward: number;
   } | null;
   logs: string[];
-  isPlayerTurn: boolean;
   isFinished: boolean;
-  isVictory: boolean;
+  playerHp: number;
 }
