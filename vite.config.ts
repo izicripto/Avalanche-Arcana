@@ -5,13 +5,16 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   define: {
+    // Injeta a chave de API do ambiente do Vercel no código compilado
     'process.env.API_KEY': JSON.stringify(process.env.API_KEY)
   },
-  server: {
-    port: 3000
-  },
+  base: './', // Ajuda com caminhos relativos no deploy
   build: {
     outDir: 'dist',
-    sourcemap: true
-  }
+    rollupOptions: {
+      input: {
+        main: './index.html',
+      },
+    },
+  },
 });

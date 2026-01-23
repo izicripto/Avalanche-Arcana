@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
-import { Rarity, CharacterClass, Card, GameState, BattleState } from './types.ts';
-import { PACK_COST, ENEMIES, getPixelAvatar, CLASS_METADATA } from './constants.tsx';
-import { getNarratorCommentary, getCardLore } from './services/geminiService.ts';
-import { NetworkManager, FUJI_CONFIG } from './services/networkManager.ts';
+import { Rarity, CharacterClass, Card, GameState, BattleState } from './types';
+import { PACK_COST, ENEMIES, getPixelAvatar, CLASS_METADATA } from './constants';
+import { getNarratorCommentary, getCardLore } from './services/geminiService';
+import { NetworkManager } from './services/networkManager';
 
 declare global { interface Window { ethereum?: any; avalanche?: any; } }
 
@@ -53,12 +53,22 @@ export default function App() {
   useEffect(() => {
     const provider = window.avalanche || window.ethereum;
     if (provider) {
-      provider.on('chainChanged', (chainId: string) => setCurrentChainId(chainId));
-      provider.on('accountsChanged', (accounts: string[]) => {
+      const handleChainChanged = (chainId: string) => setCurrentChainId(chainId);
+      const handleAccountsChanged = (accounts: string[]) => {
         if (accounts.length > 0) setGameState(prev => ({ ...prev, walletAddress: accounts[0] }));
         else setView('landing');
-      });
-      provider.request({ method: 'eth_chainId' }).then(setCurrentChainId);
+      };
+
+      provider.on('chainChanged', handleChainChanged);
+      provider.on('accountsChanged', handleAccountsChanged);
+      provider.request({ method: 'eth_chainId' }).then(handleChainChanged);
+
+      return () => {
+        if (provider.removeListener) {
+          provider.removeListener('chainChanged', handleChainChanged);
+          provider.removeListener('accountsChanged', handleAccountsChanged);
+        }
+      };
     }
   }, []);
 
@@ -68,7 +78,7 @@ export default function App() {
       
       if (!provider) {
         if (isSandbox) {
-          return alert("⚠️ AMBIENTE RESTRITO DETECTADO:\n\nPara conectar sua carteira Core, você deve rodar este jogo fora do preview do AI Studio.\n\nComo testar:\n1. Copie o código para um arquivo index.html\n2. Rode um servidor local (ex: live-server)\n3. Ou faça deploy no Vercel/Netlify.");
+          return alert("⚠️ AMBIENTE RESTRITO DETECTADO:\n\nPara conectar sua carteira Core, você deve rodar este jogo fora do preview do AI Studio.\n\nComo testar:\n1. Copie o código para um projeto local\n2. Rode o comando 'npm run dev'\n3. Ou acesse seu deploy no Vercel.");
         }
         return alert("Por favor, instale a Core Wallet (core.app)");
       }
