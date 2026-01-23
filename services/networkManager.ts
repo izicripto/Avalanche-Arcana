@@ -25,7 +25,8 @@ export const FUJI_CONFIG = {
 
 export class NetworkManager {
   static async switchToNetwork(config: any) {
-    const provider = window.avalanche || window.ethereum;
+    // Fix: Access avalanche and ethereum providers using type assertion on window to resolve TS errors
+    const provider = (window as any).avalanche || (window as any).ethereum;
     if (!provider) return;
 
     try {
