@@ -1,11 +1,10 @@
 import { Rarity, CharacterClass, EnemyType } from './types';
 
 export const PACK_COST = 1000;
-export const BURN_RECOVERY_RATE = 0.2;
 
-// ENDEREÇOS DOS CONTRATOS (Substitua após o deploy no Remix)
-export const ARC_TOKEN_ADDRESS = "0x0000000000000000000000000000000000000000"; 
-export const HERO_NFT_ADDRESS = "0x0000000000000000000000000000000000000000";
+// Fuji Testnet Addresses (Exemplos - Devem ser substituídos após o deploy)
+export const ARC_TOKEN_ADDRESS = "0x542Ba1d1D41A21469e38e88849E94378A0336294"; 
+export const HERO_NFT_ADDRESS = "0x89C1390A7D453965932593259325932593259325";
 
 export const ERC20_ABI = [
   "function approve(address spender, uint256 amount) public returns (bool)",
@@ -16,80 +15,60 @@ export const ERC20_ABI = [
 export const NFT_ABI = [
   "function mintHero(string memory tokenURI) public",
   "function burnHero(uint256 tokenId) public",
-  "function ownerOf(uint256 tokenId) public view returns (address)"
+  "function totalSupply() public view returns (uint256)",
+  "function tokenOfOwnerByIndex(address owner, uint256 index) public view returns (uint256)"
 ];
 
-const STYLE_SUFFIX = "High-definition 32-bit pixel art, RPG character portrait, vibrant color palette, dynamic cinematic lighting, volumetric shadows, sharp pixel edges, HD-2D aesthetic, Octopath Traveler style, detailed background elements.";
+const STYLE_PRESET = "Masterpiece 32-bit pixel art portrait, close-up RPG character, extremely detailed, vibrant professional color palette, dynamic cinematic rim lighting, sharp pixel edges, high-fidelity textures, 80s fantasy movie aesthetic, HD-2D style.";
 
 export const CLASS_METADATA: Record<CharacterClass, { bonus: string, strongAgainst: EnemyType, prompt: string }> = {
   Warrior: { 
     bonus: 'Forte contra Ogros', 
     strongAgainst: 'Ogre',
-    prompt: `Legendary warrior in ornate red dragon-scale plate armor, holding a glowing flaming greatsword, standing on a battlefield with floating embers. ${STYLE_SUFFIX}`
+    prompt: `${STYLE_PRESET} A noble ice elf warrior in translucent crystalline blue plate armor, glowing cyan spear with ice shards, aurora borealis sky in the background, snowy mountain peak environment.`
   },
   Mage: { 
     bonus: 'Forte contra Gárgulas', 
     strongAgainst: 'Gargoyle',
-    prompt: `Archmage in ethereal purple robes with golden starlight patterns, summoning a vortex of arcane energy between hands, mystical ancient library background. ${STYLE_SUFFIX}`
+    prompt: `${STYLE_PRESET} A golden-skinned sun elf mage in ornate royal blue robes with gold embroidery, holding a massive staff with a glowing blue crystal, floating magical particles, dark starry night background.`
   },
   Elf: { 
     bonus: 'Forte contra Esqueletos', 
     strongAgainst: 'Skeleton',
-    prompt: `Elven sentinel with emerald green leaf armor, mystical glowing bow made of living wood, dappled forest light, ethereal forest spirit companions. ${STYLE_SUFFIX}`
+    prompt: `${STYLE_PRESET} A wood elf ranger with long brown hair, green leather tunic, mahogany bow on back, emerald brooch, deep foggy forest background with sun rays filtering through trees.`
   },
   Druid: { 
     bonus: 'Contenção de Dragão', 
     strongAgainst: 'Dragon',
-    prompt: `Elder druid with a crown of blooming flowers, white wolf fur cape, casting a spell of roots and nature, glowing green runes, misty grove background. ${STYLE_SUFFIX}`
+    prompt: `${STYLE_PRESET} A high-elf druid with silver hair, white fur collar, holding a staff of frozen light, mystical tundra background with blue spiritual energy.`
   },
   Rogue: { 
     bonus: 'Caçador de Goblins', 
     strongAgainst: 'Goblin',
-    prompt: `Master thief in dark midnight blue leather, dual-wielding daggers dripping with neon blue poison, rooftop moonlit silhouette, sharp shadows. ${STYLE_SUFFIX}`
+    prompt: `${STYLE_PRESET} A dark elf rogue in black velvet hooded cloak, glowing red eyes, silver hair, dual crystalline daggers, moonlit gothic castle balcony background.`
   },
   Assassin: { 
     bonus: 'Letal contra Dragões', 
     strongAgainst: 'Dragon',
-    prompt: `Shadow assassin with crimson scarf, black obsidian armor with glowing red veins, standing in a void with floating crystal shards, menacing presence. ${STYLE_SUFFIX}`
+    prompt: `${STYLE_PRESET} A drow assassin in dark obsidian-patterned armor, silver-white hair, holding a jagged dark blade, purple cavern background with stalactites.`
   },
 };
 
 export const ENEMIES: { name: string, type: EnemyType, atk: number, def: number, hp: number, prompt: string, reward: number }[] = [
   { 
-    name: 'Ogro Devorador', 
-    type: 'Ogre', 
-    atk: 15, def: 10, hp: 120, 
-    prompt: `Gargantuan forest ogre with iron-studded club, swamp moss growing on skin, glowing yellow eyes, dark marsh environment. ${STYLE_SUFFIX}`,
-    reward: 200 
-  },
-  { 
-    name: 'Gárgula Anciã', 
-    type: 'Gargoyle', 
-    atk: 12, def: 25, hp: 90, 
-    prompt: `Obsidian gargoyle with glowing magma cracks, stone wings spread wide, perched on a gothic cathedral spire at night. ${STYLE_SUFFIX}`,
-    reward: 250 
-  },
-  { 
-    name: 'Lich da Geada', 
-    type: 'Skeleton', 
-    atk: 22, def: 12, hp: 100, 
-    prompt: `Skeletal lich lord in tattered royal furs, frost aura, holding a crystal staff of winter, blizzard background. ${STYLE_SUFFIX}`,
-    reward: 350 
-  },
-  { 
-    name: 'Comandante Goblin', 
-    type: 'Goblin', 
-    atk: 18, def: 8, hp: 70, 
-    prompt: `Goblin warlord in scavenged golden armor, riding a giant armored wolf, battlefield background with signal fires. ${STYLE_SUFFIX}`,
-    reward: 150 
-  },
-  { 
-    name: 'Dragão de Escama Vermelha', 
+    name: 'Dragão Vermelho de Fuji', 
     type: 'Dragon', 
-    atk: 35, def: 20, hp: 250, 
-    prompt: `Colossal red dragon head emerging from lava, smoke and cinders, glowing molten core eyes, epic volcano interior. ${STYLE_SUFFIX}`,
-    reward: 1500 
+    atk: 35, def: 20, hp: 300, 
+    prompt: "Detailed pixel art of a massive red dragon head, lava dripping from jaws, glowing yellow eyes, volcanic caldera background, cinematic 32-bit style.",
+    reward: 2000 
   },
+  { 
+    name: 'Gárgula de Cristal', 
+    type: 'Gargoyle', 
+    atk: 15, def: 30, hp: 150, 
+    prompt: "Gothic pixel art of a winged crystal gargoyle, blue stone texture, glowing eyes, cathedral roof background, moonlight.",
+    reward: 500 
+  }
 ];
 
 export const getPixelAvatar = (seed: string) => `https://api.dicebear.com/7.x/pixel-art/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9`;
