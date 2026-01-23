@@ -1,18 +1,33 @@
 
 # 🏔️ Avalanche Arcana - Pixel Quest
 
-**Avalanche Arcana** is a cutting-edge Web3 RPG built for the Avalanche Build Games program. It combines retro pixel art aesthetics with modern blockchain mechanics.
+**Avalanche Arcana** é um RPG pixel art "no-build" projetado especificamente para o programa **Avalanche Build Games**. O jogo utiliza a **Subnet Arcana** para registro de ativos e a **API Google Gemini** para narração narrativa procedural.
 
-## 🏆 Why We Will Win Build Games
+## 🌟 Por que este projeto é um forte candidato?
 
-Our team and project possess a unique trifecta of qualities that set us apart:
+1.  **Integração IA-Blockchain**: A IA não é apenas um chat, mas o "Mestre do Jogo" que narra batalhas e gera lendas para os heróis em tempo real.
+2.  **Arquitetura No-Build**: Utiliza Módulos ES6 nativos e `esm.sh`, eliminando a necessidade de bundlers pesados, facilitando o deploy e a manutenção.
+3.  **Avalanche Subnet Ready**: Configurado para funcionar nativamente na Fuji Testnet e em Subnets customizadas através da Core Wallet.
+4.  **Tokenomics Sustentável**: Simulação de queima de tokens no "Forge" e rendimento passivo através das "Mines".
 
-1.  **Technical Synergy (AI + Blockchain)**: We haven't just added a "bot." We've integrated the **Google Gemini API** as a core game mechanic (The Narrator and The Forge) to create a procedural experience that was previously impossible. This showcases the power of the Avalanche network to host complex, interactive applications.
-2.  **UX-First Philosophy**: We believe Web3 games fail when they are too complex. **Avalanche Arcana** offers a "Zero-Friction" entry point with a familiar pixel-art aesthetic, hiding the complexity of NFT minting and token burning behind a fun, addictive game loop.
-3.  **Economic Resilience**: Our tokenomics model ($ARC) is designed with sustainable burn mechanics (80% summon burn, 0.5% marketplace fee). We understand that for a game to win, its economy must be as robust as its code.
-4.  **Deep Avalanche Alignment**: The project is built specifically to highlight Avalanche's strengths: sub-second finality for battle results and low-cost transactions for high-frequency NFT interactions.
+## 🚀 Como fazer o Deploy no Vercel
 
-We are not just building a game; we are building a benchmark for the next generation of **Autonomous Worlds** on Avalanche.
+Como este projeto usa módulos modernos diretamente no navegador, o deploy é simples:
 
-## 🚀 Features
-... (rest of the features)
+1.  **Repositório**: Suba todos os arquivos para um repositório no seu GitHub.
+2.  **Vercel**:
+    *   Crie um novo projeto no Vercel e importe seu repositório.
+    *   No campo **Build & Development Settings**, você pode deixar as configurações padrão (não há comando de build).
+    *   **IMPORTANTE**: Vá em **Environment Variables** e adicione:
+        *   `API_KEY`: Sua chave de API do Google Gemini (obtenha em [aistudio.google.com](https://aistudio.google.com/app/apikey)).
+3.  **Core Wallet**: Acesse sua URL do Vercel (`https://...`) e a extensão da Core Wallet será detectada automaticamente.
+
+## 🛠️ Tecnologias
+- **React 19** (via ESM)
+- **Tailwind CSS**
+- **Ethers.js v6**
+- **Google GenAI SDK** (Gemini 3 Flash)
+- **Avalanche C-Chain & Subnets**
+
+## 📜 Licença
+MIT - Criado para o Avalanche Build Games 2024.

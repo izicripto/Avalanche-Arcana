@@ -4,14 +4,20 @@
   "version": "1.0.0",
   "description": "A Web3-ready pixel art game concept for the Avalanche Build Games program.",
   "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "echo \"Error: no test specified\" && exit 0"
+  },
   "dependencies": {
     "@google/genai": "^1.38.0",
     "react": "^19.2.3",
-    "react-dom": "^19.2.3"
+    "react-dom": "^19.2.3",
+    "ethers": "^6.13.2"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.1",
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "serve": "^14.2.0"
   },
   "keywords": [
     "avalanche",
@@ -19,6 +25,7 @@
     "web3",
     "nft",
     "pixel-art",
+    "gemini-ai",
     "gaming"
   ],
   "author": "Avalanche Builder",

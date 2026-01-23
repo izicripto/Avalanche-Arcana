@@ -105,47 +105,11 @@
       text-shadow: 0 0 12px rgba(232, 65, 66, 0.8);
     }
 
-    .landing-wallpaper {
-      background: linear-gradient(180deg, #0f0f1a 0%, #1a1a2e 50%, #050505 100%);
-      position: relative;
-      overflow: hidden;
-    }
-    .castle-silhouette {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 100%;
-      height: 35%;
-      background: linear-gradient(to top, #000, transparent);
-      opacity: 0.8;
-      z-index: 1;
-      pointer-events: none;
-    }
-    .forest-overlay {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 20%;
-      background: linear-gradient(to top, #050505, transparent);
-      z-index: 2;
-      pointer-events: none;
-    }
-
-    .form-glow {
-      box-shadow: 0 0 80px rgba(232, 65, 66, 0.15);
-    }
-
     .battle-bg-pattern {
       background-image: 
         linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
       background-size: 48px 48px;
-    }
-
-    .hero-gradient {
-      background: linear-gradient(180deg, rgba(232, 65, 66, 0.1) 0%, rgba(5, 5, 5, 1) 100%);
     }
 
     .landing-card {
@@ -167,5 +131,7 @@
 </head>
 <body class="battle-bg-pattern">
   <div id="root"></div>
+  <!-- Script entry point para o funcionamento do app fora do AI Studio -->
+  <script type="module" src="./index.tsx"></script>
 </body>
 </html>
