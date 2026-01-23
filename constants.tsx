@@ -3,6 +3,22 @@ import { Rarity, CharacterClass, EnemyType } from './types';
 export const PACK_COST = 1000;
 export const BURN_RECOVERY_RATE = 0.2;
 
+// ENDEREÇOS DOS CONTRATOS (Substitua após o deploy no Remix)
+export const ARC_TOKEN_ADDRESS = "0x0000000000000000000000000000000000000000"; 
+export const HERO_NFT_ADDRESS = "0x0000000000000000000000000000000000000000";
+
+export const ERC20_ABI = [
+  "function approve(address spender, uint256 amount) public returns (bool)",
+  "function balanceOf(address account) public view returns (uint256)",
+  "function allowance(address owner, address spender) public view returns (uint256)"
+];
+
+export const NFT_ABI = [
+  "function mintHero(string memory tokenURI) public",
+  "function burnHero(uint256 tokenId) public",
+  "function ownerOf(uint256 tokenId) public view returns (address)"
+];
+
 export const CLASS_METADATA: Record<CharacterClass, { bonus: string, strongAgainst: EnemyType, prompt: string }> = {
   Warrior: { 
     bonus: 'Forte contra Ogros', 

@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { ethers } from 'ethers';
 import { Rarity, CharacterClass, Card, GameState, BattleState } from './types';
-import { PACK_COST, ENEMIES, CLASS_METADATA, getPixelAvatar } from './constants';
+import { 
+  PACK_COST, ENEMIES, CLASS_METADATA, getPixelAvatar,
+  ARC_TOKEN_ADDRESS, HERO_NFT_ADDRESS, ERC20_ABI, NFT_ABI 
+} from './constants';
 import { getNarratorCommentary, generatePixelArtImage } from './services/geminiService';
 import { NetworkManager } from './services/networkManager';
 
@@ -14,7 +18,7 @@ const DEFAULT_STATE: GameState = {
 export default function App() {
   const [gameState, setGameState] = useState<GameState>(() => {
     try {
-      const saved = localStorage.getItem('arcana_v5_save');
+      const saved = localStorage.getItem('arcana_v6_save');
       if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
     } catch (e) {}
     return DEFAULT_STATE;
@@ -26,20 +30,36 @@ export default function App() {
   const [battle, setBattle] = useState<BattleState>({ enemy: null, logs: [], isFinished: false, playerHp: 100 });
 
   useEffect(() => {
-    localStorage.setItem('arcana_v5_save', JSON.stringify(gameState));
+    localStorage.setItem('arcana_v6_save', JSON.stringify(gameState));
   }, [gameState]);
+
+  const getProviderAndSigner = async () => {
+    const provider = new ethers.BrowserProvider((window as any).ethereum || (window as any).avalanche);
+    const signer = await provider.getSigner();
+    return { provider, signer };
+  };
 
   const connectWallet = async () => {
     try {
       setIsActionLoading(true);
       const provider = (window as any).avalanche || (window as any).ethereum;
       if (!provider) {
-        alert("Core Wallet ou MetaMask não detectada!");
+        alert("Carteira não detectada!");
         return;
       }
       await NetworkManager.ensureCorrectNetwork(true);
       const accounts = await provider.request({ method: 'eth_requestAccounts' });
-      setGameState(prev => ({ ...prev, walletAddress: accounts[0] }));
+      
+      // Atualizar saldo real de tokens
+      const { signer } = await getProviderAndSigner();
+      const tokenContract = new ethers.Contract(ARC_TOKEN_ADDRESS, ERC20_ABI, signer);
+      const balance = await tokenContract.balanceOf(accounts[0]);
+      
+      setGameState(prev => ({ 
+        ...prev, 
+        walletAddress: accounts[0],
+        tokens: Number(ethers.formatEther(balance))
+      }));
       setView('town');
     } catch (err) {
       console.error(err);
@@ -50,26 +70,18 @@ export default function App() {
 
   const burnHero = async () => {
     if (gameState.inventory.length === 0) return;
-    if (!confirm("AVISO: Queimar sua NFT irá destruí-la permanentemente da Subnet para liberar espaço para um novo Mint. Deseja prosseguir?")) return;
+    if (!confirm("Confirmar queima do NFT na Subnet?")) return;
 
     try {
       setIsActionLoading(true);
-      setTransactionStatus("Assinando Queima (Burn)...");
-      const provider = (window as any).avalanche || (window as any).ethereum;
+      setTransactionStatus("Assinando Burn...");
+      const { signer } = await getProviderAndSigner();
+      const nftContract = new ethers.Contract(HERO_NFT_ADDRESS, NFT_ABI, signer);
       
-      // Simulação de transação de Burn
-      await provider.request({
-        method: 'eth_sendTransaction',
-        params: [{
-          from: gameState.walletAddress,
-          to: '0x000000000000000000000000000000000000dead', // Endereço de Burn
-          value: '0x0',
-          data: '0x',
-        }],
-      });
-
-      setTransactionStatus("Destruindo Ativo...");
-      await new Promise(r => setTimeout(r, 1200));
+      // Assume-se que o ID do NFT é o herói atual
+      const tx = await nftContract.burnHero(0); // Exemplo ID 0
+      setTransactionStatus("Confirmando na Blockchain...");
+      await tx.wait();
 
       setGameState(prev => ({
         ...prev,
@@ -79,9 +91,8 @@ export default function App() {
       }));
       
       setTransactionStatus("Slot Liberado!");
-      setTimeout(() => setTransactionStatus(null), 1500);
-    } catch (err) {
-      alert("Falha na queima do ativo.");
+    } catch (err: any) {
+      alert("Erro no Burn: " + (err.reason || err.message));
     } finally {
       setIsActionLoading(false);
       setTransactionStatus(null);
@@ -90,25 +101,30 @@ export default function App() {
 
   const forgeHero = async () => {
     if (!gameState.walletAddress) return connectWallet();
-    if (gameState.inventory.length >= 1) return alert("Você já possui um herói! Queime-o no Altar para forjar um novo.");
-    if (gameState.tokens < PACK_COST) return alert("Tokens insuficientes!");
+    if (ARC_TOKEN_ADDRESS.startsWith("0x000")) return alert("Configure os endereços dos contratos em constants.tsx primeiro!");
 
     try {
       setIsActionLoading(true);
-      setTransactionStatus("Assinando Mint...");
+      const { signer } = await getProviderAndSigner();
+      const tokenContract = new ethers.Contract(ARC_TOKEN_ADDRESS, ERC20_ABI, signer);
+      const nftContract = new ethers.Contract(HERO_NFT_ADDRESS, NFT_ABI, signer);
 
-      const provider = (window as any).avalanche || (window as any).ethereum;
-      await provider.request({
-        method: 'eth_sendTransaction',
-        params: [{ from: gameState.walletAddress, to: gameState.walletAddress, value: '0x0', data: '0x' }],
-      });
+      setTransactionStatus("Autorizando $ARC...");
+      const cost = ethers.parseEther(PACK_COST.toString());
+      const approveTx = await tokenContract.approve(HERO_NFT_ADDRESS, cost);
+      await approveTx.wait();
 
-      setTransactionStatus("Gerando Lenda com IA...");
+      setTransactionStatus("Minting NFT...");
       const classes: CharacterClass[] = ['Warrior', 'Mage', 'Elf', 'Druid', 'Rogue', 'Assassin'];
       const chosenClass = classes[Math.floor(Math.random() * classes.length)];
       
       const imageUrl = await generatePixelArtImage(CLASS_METADATA[chosenClass].prompt);
       
+      // Chamada real ao contrato
+      const mintTx = await nftContract.mintHero(imageUrl || "ipfs://placeholder");
+      setTransactionStatus("Finalizando Transação...");
+      await mintTx.wait();
+
       const newHero: Card = {
         id: Math.random().toString(36).substr(2, 9),
         name: `${chosenClass} de Arcana`,
@@ -130,9 +146,8 @@ export default function App() {
       }));
 
       setTransactionStatus("Invocação Concluída!");
-      setTimeout(() => setTransactionStatus(null), 2000);
     } catch (err: any) {
-      alert("Transação cancelada.");
+      alert("Erro no Mint: " + (err.reason || err.message));
     } finally {
       setIsActionLoading(false);
       setTransactionStatus(null);
@@ -170,7 +185,7 @@ export default function App() {
     }));
 
     if (battle.enemy!.hp - damage <= 0) {
-      setBattle(prev => ({ ...prev, isFinished: true, logs: ["VITÓRIA! O inimigo sucumbiu!", ...prev.logs] }));
+      setBattle(prev => ({ ...prev, isFinished: true, logs: ["VITÓRIA! Recompensa enviada via Subnet!", ...prev.logs] }));
       setGameState(prev => ({ ...prev, tokens: prev.tokens + (battle.enemy?.reward || 0) }));
     } else {
       getNarratorCommentary(gameState.activeHero?.characterClass || 'Warrior', damage, damage > 50)
@@ -185,17 +200,17 @@ export default function App() {
           <div className="p-12 pixel-border border-red-600 bg-zinc-950 text-center space-y-8 max-w-sm">
             <div className="w-16 h-16 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
             <div className="text-[10px] uppercase font-black text-red-500 tracking-widest">{transactionStatus}</div>
-            <p className="text-[8px] text-zinc-500 uppercase">Processando na Avalanche Subnet</p>
+            <p className="text-[8px] text-zinc-500 uppercase">Processando na Avalanche Fuji</p>
           </div>
         </div>
       )}
 
       {view === 'home' ? (
         <header className="flex-1 flex flex-col items-center justify-center p-6 text-center z-10">
-          <div className="w-32 h-32 bg-red-600 pixel-border border-white flex items-center justify-center text-6xl font-black mb-12 float-anim">A</div>
+          <div className="w-32 h-32 bg-red-600 pixel-border border-white flex items-center justify-center text-6xl font-black mb-12 float-anim shadow-[0_0_50px_rgba(255,0,0,0.3)]">A</div>
           <h1 className="text-4xl md:text-6xl font-black mb-6 logo-glow uppercase tracking-tighter">Avalanche Arcana</h1>
           <p className="text-[10px] md:text-[14px] text-zinc-400 max-w-2xl mx-auto leading-loose mb-16 uppercase tracking-widest">
-            1 Herói. 1 Alma. 1 Destino.<br/>Limitação de Slot Único via Subnet.
+            RPG Web3 Real na Fuji Testnet.<br/>Gaste $ARC para criar NFTs com IA.
           </p>
           <button onClick={connectWallet} disabled={isActionLoading} className="pixel-button bg-red-600 px-16 py-8 text-[14px] font-black uppercase shadow-2xl">
             {isActionLoading ? 'Sincronizando...' : 'Conectar Carteira'}
@@ -208,7 +223,7 @@ export default function App() {
             <div className="flex gap-10 items-center">
               <button onClick={() => setView('town')} className={`text-[10px] uppercase font-bold ${view === 'town' ? 'text-red-500' : 'text-zinc-500 hover:text-white'}`}>Vila</button>
               <button onClick={() => setView('mines')} className={`text-[10px] uppercase font-bold ${view === 'mines' ? 'text-green-500' : 'text-zinc-500 hover:text-white'}`}>Minas</button>
-              <div className="px-5 py-3 bg-zinc-900 text-[10px] text-yellow-500 pixel-border border-zinc-800 font-bold tracking-tighter">🪙 {gameState.tokens.toFixed(0)}</div>
+              <div className="px-5 py-3 bg-zinc-900 text-[10px] text-yellow-500 pixel-border border-zinc-800 font-bold tracking-tighter">🪙 {gameState.tokens.toFixed(0)} $ARC</div>
             </div>
           </nav>
 
@@ -217,29 +232,27 @@ export default function App() {
               <div className="space-y-16 animate-in fade-in duration-700">
                 <div className="flex flex-col md:flex-row gap-10 items-center bg-zinc-900/40 p-10 pixel-border border-zinc-800">
                   <div className="flex-1 space-y-6">
-                    <h2 className="text-[14px] uppercase text-red-500 font-black">Altar de Invocação</h2>
+                    <h2 className="text-[14px] uppercase text-red-500 font-black">Altar de Mint Real</h2>
                     <p className="text-[9px] text-zinc-500 leading-relaxed uppercase">
-                      Para invocar um novo herói lendário, você deve primeiro sacrificar sua alma atual no altar da Subnet.
+                      Esta ação requer a aprovação de $ARC e um Mint ERC-721 na rede Fuji.
                     </p>
                     
                     {gameState.inventory.length > 0 ? (
                       <div className="space-y-4">
-                        <div className="text-[8px] text-red-400 font-bold uppercase mb-2">Slot Ocupado: {gameState.inventory[0].name}</div>
+                        <div className="text-[8px] text-red-400 font-bold uppercase mb-2">NFT Ativo: {gameState.inventory[0].name}</div>
                         <button 
                           onClick={burnHero} 
-                          disabled={isActionLoading}
                           className="w-full bg-red-900 p-8 pixel-button border-4 border-white text-[12px] font-black uppercase hover:bg-red-800"
                         >
-                          🔥 Queimar Herói Atual
+                          🔥 Queimar NFT no Contrato
                         </button>
                       </div>
                     ) : (
                       <button 
                         onClick={forgeHero} 
-                        disabled={isActionLoading || gameState.tokens < PACK_COST}
                         className="w-full bg-yellow-600 p-8 pixel-button border-4 border-white text-[12px] font-black uppercase hover:bg-yellow-500"
                       >
-                        ✨ Forjar Nova Alma (🪙{PACK_COST})
+                        ✨ Forjar NFT Real (🪙{PACK_COST} $ARC)
                       </button>
                     )}
                   </div>
@@ -248,8 +261,8 @@ export default function App() {
                       <img src={gameState.inventory[0].image} className="w-full h-full object-cover image-pixelated" />
                     ) : (
                       <div className="flex flex-col items-center justify-center h-full text-zinc-800 p-4 text-center">
-                        <div className="text-6xl mb-4">🕯️</div>
-                        <div className="text-[8px] uppercase font-bold">Slot Vazio</div>
+                        <div className="text-6xl mb-4">🛡️</div>
+                        <div className="text-[8px] uppercase font-bold">Aguardando Deploy</div>
                       </div>
                     )}
                   </div>
@@ -257,12 +270,12 @@ export default function App() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                   <div onClick={startBattle} className="p-16 bg-red-950/10 pixel-border border-red-900 hover:bg-red-900/30 cursor-pointer text-center group">
-                    <h3 className="text-[12px] uppercase font-black text-red-500">Arena de Combate</h3>
-                    <p className="text-[8px] text-zinc-600 mt-4 uppercase">Necessário Herói Ativo</p>
+                    <h3 className="text-[12px] uppercase font-black text-red-500">Arena de Testnet</h3>
+                    <p className="text-[8px] text-zinc-600 mt-4 uppercase">Ganhe Recompensas On-chain</p>
                   </div>
                   <div onClick={() => setView('mines')} className="p-16 bg-green-950/10 pixel-border border-green-900 hover:bg-green-900/30 cursor-pointer text-center group">
-                    <h3 className="text-[12px] uppercase font-black text-green-500">Token Farm</h3>
-                    <p className="text-[8px] text-zinc-600 mt-4 uppercase">Rendimento de Alma Única</p>
+                    <h3 className="text-[12px] uppercase font-black text-green-500">Staking Farm</h3>
+                    <p className="text-[8px] text-zinc-600 mt-4 uppercase">Simulação de Rendimento</p>
                   </div>
                 </div>
               </div>
@@ -299,25 +312,10 @@ export default function App() {
                 </div>
               </div>
             )}
-
-            {view === 'mines' && (
-              <div className="text-center py-24 animate-in zoom-in duration-300">
-                <h2 className="text-2xl text-green-500 mb-16 uppercase font-black">Minas de Alma</h2>
-                <div className="p-20 bg-zinc-900/60 pixel-border border-green-900 max-w-2xl mx-auto relative">
-                   <div className="text-[40px] font-black mb-10 text-green-400">
-                     🪙 { (gameState.inventory.length * 150).toFixed(0) } <span className="text-[14px] text-zinc-500">/ HR</span>
-                   </div>
-                   <p className="text-[9px] text-zinc-500 uppercase leading-loose mb-16">
-                     Sua alma única está minerando blocos na Subnet Arcana.
-                   </p>
-                   <button onClick={() => setView('town')} className="bg-zinc-800 px-16 py-8 text-[12px] pixel-button border-2 border-white uppercase font-black">Recolher</button>
-                </div>
-              </div>
-            )}
           </main>
           
           <footer className="p-6 text-[8px] text-zinc-600 text-center uppercase tracking-widest border-t border-zinc-900 bg-black/50">
-            Carteira: {gameState.walletAddress?.slice(0, 6)}...{gameState.walletAddress?.slice(-4)} • Nfts Queimadas: {gameState.analytics.totalNftsBurned}
+            Fuji Testnet • {gameState.walletAddress?.slice(0, 10)}... • Avalanche Arcana
           </footer>
         </>
       )}
