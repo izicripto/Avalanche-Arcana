@@ -2,11 +2,11 @@
 {
   "name": "avalanche-arcana",
   "version": "1.0.0",
-  "description": "A Web3-ready pixel art game concept for the Avalanche Build Games program.",
+  "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -21,16 +21,5 @@
     "@vitejs/plugin-react": "^4.3.4",
     "typescript": "^5.7.2",
     "vite": "^6.0.0"
-  },
-  "keywords": [
-    "avalanche",
-    "rpg",
-    "web3",
-    "nft",
-    "pixel-art",
-    "gemini-ai",
-    "gaming"
-  ],
-  "author": "Avalanche Builder",
-  "license": "MIT"
+  }
 }

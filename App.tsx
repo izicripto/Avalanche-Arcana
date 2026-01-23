@@ -1,8 +1,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { Rarity, CharacterClass, Card, GameState, BattleState } from './types';
-import { PACK_COST, ENEMIES, getPixelAvatar, CLASS_METADATA } from './constants';
-import { getNarratorCommentary, getCardLore } from './services/geminiService';
+import { PACK_COST, ENEMIES, getPixelAvatar } from './constants';
+import { getNarratorCommentary } from './services/geminiService';
 import { NetworkManager } from './services/networkManager';
 
 declare global { interface Window { ethereum?: any; avalanche?: any; } }
@@ -62,13 +62,6 @@ export default function App() {
       provider.on('chainChanged', handleChainChanged);
       provider.on('accountsChanged', handleAccountsChanged);
       provider.request({ method: 'eth_chainId' }).then(handleChainChanged);
-
-      return () => {
-        if (provider.removeListener) {
-          provider.removeListener('chainChanged', handleChainChanged);
-          provider.removeListener('accountsChanged', handleAccountsChanged);
-        }
-      };
     }
   }, []);
 
@@ -78,7 +71,7 @@ export default function App() {
       
       if (!provider) {
         if (isSandbox) {
-          return alert("⚠️ AMBIENTE RESTRITO DETECTADO:\n\nPara conectar sua carteira Core, você deve rodar este jogo fora do preview do AI Studio.\n\nComo testar:\n1. Copie o código para um projeto local\n2. Rode o comando 'npm run dev'\n3. Ou acesse seu deploy no Vercel.");
+          return alert("⚠️ AMBIENTE RESTRITO DETECTADO:\n\nAbra o link do Vercel diretamente para conectar sua carteira Core.");
         }
         return alert("Por favor, instale a Core Wallet (core.app)");
       }
@@ -96,15 +89,6 @@ export default function App() {
         console.error("Erro de rede:", e);
       }
 
-      setTx({ hash: 'AUTHENTICATING', status: 'pending', message: 'Assine o Desafio de Acesso...' });
-      const timestamp = new Date().getTime();
-      const message = `BEM-VINDO AO ARCANA PIXEL QUEST\n\nAutenticação da Wallet:\n${address}\n\nTimestamp: ${timestamp}\n\nEsta assinatura é gratuita e garante seu acesso on-chain.`;
-      
-      await provider.request({
-        method: 'personal_sign',
-        params: [message, address],
-      });
-
       setGameState(prev => ({ ...prev, walletAddress: address }));
       setTx({ hash: 'SUCCESS', status: 'success', message: 'Conectado!' });
       setTimeout(() => { setTx(null); setView('town'); setIsActionLoading(false); }, 1000);
@@ -112,8 +96,7 @@ export default function App() {
     } catch (err: any) {
       setIsActionLoading(false);
       setTx(null);
-      if (err.code === 4001) alert("Conexão ou assinatura rejeitada.");
-      else alert("Erro ao conectar com a carteira. Verifique se a extensão está desbloqueada.");
+      alert("Erro ao conectar com a carteira.");
     }
   };
 
@@ -125,7 +108,7 @@ export default function App() {
     setTx({ hash: mockHash, status: 'pending', message: customMsg || 'Assine para continuar...' });
 
     try {
-      const msg = `ARCANA - CONFIRMAR AÇÃO\n\nOperação: ${customMsg || 'Interação no Jogo'}\nCarteira: ${gameState.walletAddress}\nData: ${new Date().toLocaleString()}`;
+      const msg = `ARCANA - CONFIRMAR AÇÃO\n\nOperação: ${customMsg || 'Interação no Jogo'}`;
       await provider.request({ method: 'personal_sign', params: [msg, gameState.walletAddress] });
       setTx({ hash: mockHash, status: 'success' });
       action();
@@ -137,7 +120,7 @@ export default function App() {
   };
 
   const forgeHero = async () => {
-    if (gameState.tokens < PACK_COST) return alert("Tokens insuficientes para forjar!");
+    if (gameState.tokens < PACK_COST) return alert("Tokens insuficientes!");
     await executeTx(async () => {
       const classes: CharacterClass[] = ['Warrior', 'Mage', 'Elf', 'Druid', 'Rogue', 'Assassin'];
       const chosenClass = classes[Math.floor(Math.random() * classes.length)];
@@ -167,25 +150,19 @@ export default function App() {
     }, 'Forjando Novo Herói NFT');
   };
 
-  const startBattle = () => {
-    if (!gameState.activeHero) return alert("Forje ou selecione um herói primeiro!");
-    const enemy = ENEMIES[Math.floor(Math.random() * ENEMIES.length)];
-    setBattle({
-      enemy: { ...enemy, maxHp: enemy.hp, image: getPixelAvatar(enemy.name) },
-      logs: [`Um ${enemy.name} surgiu das sombras!`],
-      isFinished: false,
-      playerHp: gameState.activeHero.hp
-    });
-    setView('arena');
-  };
-
   const handleAttack = async () => {
     if (!battle.enemy || battle.isFinished || isActionLoading) return;
     setIsActionLoading(true);
-    const playerHero = gameState.activeHero!;
-    const damage = Math.floor(playerHero.str * (Math.random() + 0.5));
+    const damage = Math.floor((gameState.activeHero?.str || 10) * (Math.random() + 0.5));
     const enemyDamage = Math.floor(battle.enemy.atk * (Math.random() + 0.2));
-    const commentary = await getNarratorCommentary(playerHero.characterClass, damage, damage > 15);
+    
+    // Fallback síncrono para o narrador se o Gemini falhar ou não tiver chave
+    let commentary = `Você atacou o ${battle.enemy.name}!`;
+    try {
+        const geminiComment = await getNarratorCommentary(gameState.activeHero!.characterClass, damage, damage > 15);
+        if (geminiComment) commentary = geminiComment;
+    } catch (e) {}
+
     setBattle(prev => {
       const newEnemyHp = Math.max(0, prev.enemy!.hp - damage);
       const newPlayerHp = Math.max(0, prev.playerHp - enemyDamage);
@@ -224,9 +201,8 @@ export default function App() {
 
           <div className="landing-card p-10 pixel-border border-zinc-800 max-w-sm w-full space-y-8 relative z-10">
             <p className="text-[6px] text-zinc-500 leading-relaxed uppercase tracking-widest">
-              Acesse o reino da Subnet Arcana. Conecte sua Core Wallet para iniciar sua jornada on-chain.
+              Acesse o reino da Subnet Arcana. Conecte sua Core Wallet.
             </p>
-            
             <button 
               onClick={connectWallet} 
               disabled={isActionLoading}
@@ -234,13 +210,6 @@ export default function App() {
             >
               {isActionLoading ? 'Processando...' : 'Conectar Carteira'}
             </button>
-
-            <div className="pt-4 flex flex-col gap-4">
-              <div className="flex items-center justify-center gap-2">
-                <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
-                <span className="text-[5px] text-zinc-600 uppercase">Avalanche Bridge Active</span>
-              </div>
-            </div>
           </div>
         </div>
       ) : (
@@ -262,14 +231,11 @@ export default function App() {
 
           <main className="max-w-4xl mx-auto p-6 md:p-12">
             {view === 'town' && (
-              <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
+              <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4">
                 <div className="flex flex-col md:flex-row gap-12 items-start">
                   <div className="flex-1 space-y-8">
                     <div className="bg-zinc-900/40 p-8 pixel-border border-zinc-800">
-                      <h2 className="text-[10px] mb-8 text-zinc-400 uppercase tracking-widest">A Forja de Arcana</h2>
-                      <p className="text-[6px] text-zinc-500 uppercase leading-loose mb-10">
-                        Cada herói em Arcana é um registro on-chain único. Forjar um herói custa tokens e exige uma assinatura de validação.
-                      </p>
+                      <h2 className="text-[10px] mb-8 text-zinc-400 uppercase tracking-widest">A Forja</h2>
                       <button 
                         onClick={forgeHero}
                         disabled={isActionLoading || gameState.tokens < PACK_COST}
@@ -280,13 +246,21 @@ export default function App() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-6">
-                      <div onClick={startBattle} className="p-8 bg-red-950/20 pixel-border border-red-900 hover:bg-red-900/30 cursor-pointer group transition-all">
+                      <div onClick={() => {
+                        if (!gameState.activeHero) return alert("Forje um herói primeiro!");
+                        const enemy = ENEMIES[Math.floor(Math.random() * ENEMIES.length)];
+                        setBattle({
+                          enemy: { ...enemy, maxHp: enemy.hp, image: getPixelAvatar(enemy.name) },
+                          logs: [`Um ${enemy.name} surgiu!`],
+                          isFinished: false,
+                          playerHp: gameState.activeHero.hp
+                        });
+                        setView('arena');
+                      }} className="p-8 bg-red-950/20 pixel-border border-red-900 hover:bg-red-900/30 cursor-pointer group transition-all">
                         <h3 className="text-[9px] mb-4 text-red-500 font-bold uppercase">Arena →</h3>
-                        <p className="text-[5px] text-zinc-600 uppercase">Batalhe e lucre.</p>
                       </div>
                       <div onClick={() => setView('mines')} className="p-8 bg-zinc-900/40 pixel-border border-zinc-800 hover:bg-zinc-800/40 cursor-pointer group transition-all">
                         <h3 className="text-[9px] mb-4 text-zinc-400 font-bold uppercase">Minas →</h3>
-                        <p className="text-[5px] text-zinc-600 uppercase">Farm passivo.</p>
                       </div>
                     </div>
                   </div>
@@ -301,32 +275,16 @@ export default function App() {
                       </div>
                     ) : (
                       <div className="p-12 bg-zinc-900/20 border-2 border-dashed border-zinc-800 text-center text-[5px] text-zinc-700 uppercase">
-                        Nenhum herói forjado
+                        Nenhum herói
                       </div>
                     )}
-                  </div>
-                </div>
-
-                <div className="pt-12 border-t-2 border-zinc-900">
-                  <h3 className="text-[7px] mb-8 uppercase text-zinc-500">Seu Esquadrão</h3>
-                  <div className="grid grid-cols-3 md:grid-cols-6 gap-4">
-                    {gameState.inventory.map(hero => (
-                      <div 
-                        key={hero.id} 
-                        onClick={() => setGameState(prev => ({ ...prev, activeHero: hero }))}
-                        className={`p-2 bg-zinc-900 pixel-border border-2 cursor-pointer transition-all ${gameState.activeHero?.id === hero.id ? 'border-red-600 scale-105 shadow-lg' : 'border-zinc-800 opacity-60'}`}
-                      >
-                        <img src={hero.image} className="w-full aspect-square image-pixelated" />
-                        <div className="text-[4px] mt-2 font-bold truncate text-center uppercase">{hero.rarity}</div>
-                      </div>
-                    ))}
                   </div>
                 </div>
               </div>
             )}
 
             {view === 'arena' && battle.enemy && (
-              <div className="animate-in fade-in duration-500 grid grid-cols-1 md:grid-cols-2 gap-12">
+              <div className="animate-in fade-in grid grid-cols-1 md:grid-cols-2 gap-12">
                 <div className="space-y-8">
                   <div className="relative aspect-video bg-zinc-950 pixel-border border-zinc-800 flex items-center justify-center">
                     <img src={battle.enemy.image} className="h-3/4 image-pixelated animate-bounce" />
@@ -344,24 +302,16 @@ export default function App() {
 
                 <div className="flex flex-col justify-center space-y-8">
                    <div className="p-8 bg-zinc-900 pixel-border border-zinc-800">
-                      <div className="flex items-center gap-4 mb-8">
-                        <img src={gameState.activeHero?.image} className="w-16 h-16 image-pixelated border-2 border-zinc-800" />
-                        <div>
-                          <div className="text-[7px] font-bold">{gameState.activeHero?.name}</div>
-                          <div className="text-[5px] text-zinc-500 uppercase mt-2">HP: {battle.playerHp}</div>
-                        </div>
-                      </div>
                       {!battle.isFinished ? (
                         <button 
                           onClick={handleAttack} 
                           disabled={isActionLoading}
-                          className="w-full bg-red-600 py-6 text-[9px] pixel-button border-4 border-white font-bold active:scale-95 uppercase"
+                          className="w-full bg-red-600 py-6 text-[9px] pixel-button border-4 border-white font-bold uppercase"
                         >
-                          {isActionLoading ? 'Processando...' : 'Desferir Ataque'}
+                          {isActionLoading ? 'Processando...' : 'Atacar'}
                         </button>
                       ) : (
                         <div className="text-center space-y-6">
-                          <div className="text-[12px] text-yellow-500 font-bold uppercase">{battle.playerHp > 0 ? 'Vitória!' : 'Derrota!'}</div>
                           <button onClick={() => setView('town')} className="w-full bg-zinc-800 py-4 text-[7px] pixel-button border-2 border-white uppercase">Sair da Arena</button>
                         </div>
                       )}
@@ -371,26 +321,12 @@ export default function App() {
             )}
 
             {view === 'mines' && (
-              <div className="text-center space-y-12 pt-10 animate-in zoom-in-95 duration-500">
-                <h2 className="text-lg text-yellow-500 uppercase font-black tracking-tighter">Mineração Arcana</h2>
-                <p className="text-[6px] text-zinc-500 uppercase max-w-lg mx-auto leading-relaxed">
-                  Seus heróis mineram tokens $ARC enquanto você descansa. O yield depende da raridade total do seu squad.
-                </p>
-                
-                <div className="grid grid-cols-1 md:flex flex-row gap-8 max-w-2xl mx-auto items-stretch">
-                   <div className="p-10 bg-zinc-900 pixel-border border-yellow-700 flex-1">
-                      <div className="text-[5px] text-zinc-500 mb-4 uppercase">Yield Atual</div>
-                      <div className="text-xl text-yellow-500 font-black">{(gameState.inventory.length * 12).toFixed(0)} <span className="text-[7px]">ARC/HR</span></div>
-                   </div>
-                   <div className="p-10 bg-zinc-900 pixel-border border-zinc-800 flex flex-col justify-center gap-6 flex-1">
-                      <div className="text-[8px] font-bold">🪙 {gameState.tokens.toFixed(2)}</div>
-                      <button 
-                        onClick={() => executeTx(() => {}, 'Coletando Recursos das Minas')} 
-                        className="bg-yellow-600 p-4 text-[6px] pixel-button border-2 border-white font-bold uppercase"
-                      >
-                        Resgatar Yield
-                      </button>
-                   </div>
+              <div className="text-center space-y-12 pt-10 animate-in zoom-in-95">
+                <h2 className="text-lg text-yellow-500 uppercase font-black">Minas</h2>
+                <div className="p-10 bg-zinc-900 pixel-border border-yellow-700 max-w-md mx-auto">
+                    <div className="text-[5px] text-zinc-500 mb-4 uppercase">Yield ARC</div>
+                    <div className="text-xl text-yellow-500 font-black">{(gameState.inventory.length * 12).toFixed(0)}</div>
+                    <button onClick={() => setView('town')} className="mt-8 bg-zinc-800 p-4 text-[6px] pixel-button border-2 border-white uppercase">Voltar</button>
                 </div>
               </div>
             )}
