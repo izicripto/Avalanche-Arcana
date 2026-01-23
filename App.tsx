@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
-import { Rarity, CharacterClass, Card, GameState, BattleState } from './types';
-import { PACK_COST, ENEMIES, getPixelAvatar } from './constants';
-import { getNarratorCommentary } from './services/geminiService';
-import { NetworkManager } from './services/networkManager';
+import { Rarity, CharacterClass, Card, GameState, BattleState } from './types.ts';
+import { PACK_COST, ENEMIES, getPixelAvatar } from './constants.tsx';
+import { getNarratorCommentary } from './services/geminiService.ts';
+import { NetworkManager } from './services/networkManager.ts';
 
 declare global { interface Window { ethereum?: any; avalanche?: any; } }
 
@@ -71,7 +71,7 @@ export default function App() {
       
       if (!provider) {
         if (isSandbox) {
-          return alert("⚠️ AMBIENTE RESTRITO DETECTADO:\n\nAbra o link do Vercel diretamente para conectar sua carteira Core.");
+          return alert("⚠️ AMBIENTE RESTRITO:\nAbra o site diretamente em uma nova aba para conectar sua Core Wallet.");
         }
         return alert("Por favor, instale a Core Wallet (core.app)");
       }
@@ -156,7 +156,6 @@ export default function App() {
     const damage = Math.floor((gameState.activeHero?.str || 10) * (Math.random() + 0.5));
     const enemyDamage = Math.floor(battle.enemy.atk * (Math.random() + 0.2));
     
-    // Fallback síncrono para o narrador se o Gemini falhar ou não tiver chave
     let commentary = `Você atacou o ${battle.enemy.name}!`;
     try {
         const geminiComment = await getNarratorCommentary(gameState.activeHero!.characterClass, damage, damage > 15);
