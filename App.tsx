@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
-import { Rarity, CharacterClass, Card, GameState, BattleState } from './types.ts';
-import { PACK_COST, ENEMIES, getPixelAvatar } from './constants.tsx';
-import { getNarratorCommentary } from './services/geminiService.ts';
-import { NetworkManager } from './services/networkManager.ts';
+import { Rarity, CharacterClass, Card, GameState, BattleState } from './types';
+import { PACK_COST, ENEMIES, getPixelAvatar } from './constants';
+import { getNarratorCommentary } from './services/geminiService';
+import { NetworkManager } from './services/networkManager';
 
 declare global { interface Window { ethereum?: any; avalanche?: any; } }
 
