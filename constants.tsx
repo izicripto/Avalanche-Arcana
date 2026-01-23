@@ -19,36 +19,38 @@ export const NFT_ABI = [
   "function ownerOf(uint256 tokenId) public view returns (address)"
 ];
 
+const STYLE_SUFFIX = "High-definition 32-bit pixel art, RPG character portrait, vibrant color palette, dynamic cinematic lighting, volumetric shadows, sharp pixel edges, HD-2D aesthetic, Octopath Traveler style, detailed background elements.";
+
 export const CLASS_METADATA: Record<CharacterClass, { bonus: string, strongAgainst: EnemyType, prompt: string }> = {
   Warrior: { 
     bonus: 'Forte contra Ogros', 
     strongAgainst: 'Ogre',
-    prompt: 'Masterpiece 32-bit pixel art RPG portrait of a heroic human warrior, silver plate armor with intricate engravings, fur-trimmed collar, holding a massive steel sword, epic mountain peak background at sunset, dramatic rim lighting, sharp details.'
+    prompt: `Legendary warrior in ornate red dragon-scale plate armor, holding a glowing flaming greatsword, standing on a battlefield with floating embers. ${STYLE_SUFFIX}`
   },
   Mage: { 
     bonus: 'Forte contra Gárgulas', 
     strongAgainst: 'Gargoyle',
-    prompt: 'Masterpiece 32-bit pixel art RPG portrait of a high elf mage, long white hair with a silver tiara, ornate royal blue and gold embroidered robes, holding a staff with a large glowing crystalline blue gem, magical particles, library background, cinematic lighting.'
+    prompt: `Archmage in ethereal purple robes with golden starlight patterns, summoning a vortex of arcane energy between hands, mystical ancient library background. ${STYLE_SUFFIX}`
   },
   Elf: { 
     bonus: 'Forte contra Esqueletos', 
     strongAgainst: 'Skeleton',
-    prompt: 'Masterpiece 32-bit pixel art RPG portrait of a wood elf ranger, green headband, long flowing brown hair, forest green leather armor with emerald gems, holding a wooden bow, dense forest background with dappled sunlight, detailed shadows.'
+    prompt: `Elven sentinel with emerald green leaf armor, mystical glowing bow made of living wood, dappled forest light, ethereal forest spirit companions. ${STYLE_SUFFIX}`
   },
   Druid: { 
     bonus: 'Contenção de Dragão', 
     strongAgainst: 'Dragon',
-    prompt: 'Masterpiece 32-bit pixel art RPG portrait of a nature druid, white fur cloak, wooden staff with glowing green runes, crown of leaves, mystical foggy forest background, soft ethereal lighting, high detail 32-bit style.'
+    prompt: `Elder druid with a crown of blooming flowers, white wolf fur cape, casting a spell of roots and nature, glowing green runes, misty grove background. ${STYLE_SUFFIX}`
   },
   Rogue: { 
     bonus: 'Caçador de Goblins', 
     strongAgainst: 'Goblin',
-    prompt: 'Masterpiece 32-bit pixel art RPG portrait of a stealthy rogue, dark hooded leather armor, dual-wielding daggers with a blue sheen, mysterious eyes visible under hood, midnight tavern alley background, sharp contrast lighting.'
+    prompt: `Master thief in dark midnight blue leather, dual-wielding daggers dripping with neon blue poison, rooftop moonlit silhouette, sharp shadows. ${STYLE_SUFFIX}`
   },
   Assassin: { 
     bonus: 'Letal contra Dragões', 
     strongAgainst: 'Dragon',
-    prompt: 'Masterpiece 32-bit pixel art RPG portrait of a cold assassin, pale blue skin, white hair, black obsidian-like armor with glowing red accents, dungeon background, menacing atmosphere, volumetric lighting, 32-bit style.'
+    prompt: `Shadow assassin with crimson scarf, black obsidian armor with glowing red veins, standing in a void with floating crystal shards, menacing presence. ${STYLE_SUFFIX}`
   },
 };
 
@@ -57,35 +59,35 @@ export const ENEMIES: { name: string, type: EnemyType, atk: number, def: number,
     name: 'Ogro Devorador', 
     type: 'Ogre', 
     atk: 15, def: 10, hp: 120, 
-    prompt: 'Masterpiece 32-bit pixel art RPG monster portrait of a hulking swamp ogre, green leathery skin, iron-studded club, swamp background with glowing spores, detailed textures, menacing gaze.',
+    prompt: `Gargantuan forest ogre with iron-studded club, swamp moss growing on skin, glowing yellow eyes, dark marsh environment. ${STYLE_SUFFIX}`,
     reward: 200 
   },
   { 
     name: 'Gárgula Anciã', 
     type: 'Gargoyle', 
     atk: 12, def: 25, hp: 90, 
-    prompt: 'Masterpiece 32-bit pixel art RPG monster portrait of a winged stone gargoyle, mossy grey stone texture, glowing yellow eyes, perched on a gothic cathedral ledge, night sky background, sharp shadows.',
+    prompt: `Obsidian gargoyle with glowing magma cracks, stone wings spread wide, perched on a gothic cathedral spire at night. ${STYLE_SUFFIX}`,
     reward: 250 
   },
   { 
     name: 'Lich da Geada', 
     type: 'Skeleton', 
     atk: 22, def: 12, hp: 100, 
-    prompt: 'Masterpiece 32-bit pixel art RPG monster portrait of a frost lich skeleton, tattered royal robes, glowing blue fire in eyes, holding an ice staff, frozen wasteland background, high contrast, 32-bit style.',
+    prompt: `Skeletal lich lord in tattered royal furs, frost aura, holding a crystal staff of winter, blizzard background. ${STYLE_SUFFIX}`,
     reward: 350 
   },
   { 
     name: 'Comandante Goblin', 
     type: 'Goblin', 
     atk: 18, def: 8, hp: 70, 
-    prompt: 'Masterpiece 32-bit pixel art RPG monster portrait of a goblin commander in mismatched plate armor, jagged steel blade, war-torn camp background, devious expression, vibrant colors, 32-bit style.',
+    prompt: `Goblin warlord in scavenged golden armor, riding a giant armored wolf, battlefield background with signal fires. ${STYLE_SUFFIX}`,
     reward: 150 
   },
   { 
     name: 'Dragão de Escama Vermelha', 
     type: 'Dragon', 
     atk: 35, def: 20, hp: 250, 
-    prompt: 'Masterpiece 32-bit pixel art RPG monster portrait of a red dragon head, glowing orange eyes, fire breathing smoke from nostrils, volcanic cavern background, epic cinematic lighting, intricate scales.',
+    prompt: `Colossal red dragon head emerging from lava, smoke and cinders, glowing molten core eyes, epic volcano interior. ${STYLE_SUFFIX}`,
     reward: 1500 
   },
 ];

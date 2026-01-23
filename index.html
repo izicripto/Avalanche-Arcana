@@ -10,7 +10,7 @@
     body {
       font-family: 'Press Start 2P', cursive;
       image-rendering: pixelated;
-      background-color: #050505;
+      background-color: #030303;
       color: #ffffff;
       margin: 0;
       overflow-x: hidden;
@@ -19,6 +19,10 @@
       border: 4px solid #333;
       box-shadow: 4px 4px 0 #000;
     }
+    .pixel-border-gold {
+      border: 4px solid #ffd700;
+      box-shadow: 4px 4px 0 #000, 0 0 15px rgba(255, 215, 0, 0.3);
+    }
     .pixel-button {
       transition: all 0.1s;
       border: 4px solid #fff;
@@ -26,6 +30,8 @@
       cursor: pointer;
       display: inline-block;
       text-align: center;
+      text-transform: uppercase;
+      font-size: 10px;
     }
     .pixel-button:active:not(:disabled) {
       transform: translate(2px, 2px);
@@ -37,28 +43,38 @@
       opacity: 0.5;
     }
     .logo-glow {
-      text-shadow: 0 0 15px rgba(232, 65, 66, 0.9);
+      text-shadow: 0 0 20px rgba(232, 65, 66, 0.8), 2px 2px 0 #000;
     }
     .grid-pattern {
-      background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-                        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-image: linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
       background-size: 32px 32px;
     }
     @keyframes float {
       0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
+      50% { transform: translateY(-12px); }
     }
-    .float-anim { animation: float 3s ease-in-out infinite; }
+    .float-anim { animation: float 4s ease-in-out infinite; }
     
-    .loading-shimmer {
-      background: linear-gradient(90deg, #111 25%, #222 50%, #111 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.5s infinite linear;
+    .hero-card-glow {
+      box-shadow: 0 0 30px rgba(255, 0, 0, 0.2);
+      border-color: rgba(255, 255, 255, 0.1);
     }
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
+
+    @keyframes pulse-red {
+      0%, 100% { box-shadow: 0 0 10px rgba(220, 38, 38, 0.2); }
+      50% { box-shadow: 0 0 25px rgba(220, 38, 38, 0.5); }
     }
+    .pulse-danger { animation: pulse-red 2s infinite; }
+
+    .image-pixelated {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+    
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb { background: #333; border: 2px solid #000; }
   </style>
 <script type="importmap">
 {
@@ -67,9 +83,9 @@
     "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
     "react/": "https://esm.sh/react@^19.2.3/",
     "@google/genai": "https://esm.sh/@google/genai@^1.38.0",
+    "ethers": "https://esm.sh/ethers@^6.16.0",
     "vite": "https://esm.sh/vite@^7.3.1",
-    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2",
-    "ethers": "https://esm.sh/ethers@^6.16.0"
+    "@vitejs/plugin-react": "https://esm.sh/@vitejs/plugin-react@^5.1.2"
   }
 }
 </script>
