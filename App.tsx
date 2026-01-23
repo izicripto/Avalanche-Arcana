@@ -1,9 +1,9 @@
 
 import React, { useState, useEffect } from 'react';
-import { Rarity, CharacterClass, Card, GameState, BattleState } from './types';
-import { PACK_COST, ENEMIES, getPixelAvatar, CLASS_METADATA } from './constants';
-import { getNarratorCommentary, getCardLore } from './services/geminiService';
-import { NetworkManager, FUJI_CONFIG } from './services/networkManager';
+import { Rarity, CharacterClass, Card, GameState, BattleState } from './types.ts';
+import { PACK_COST, ENEMIES, getPixelAvatar, CLASS_METADATA } from './constants.tsx';
+import { getNarratorCommentary, getCardLore } from './services/geminiService.ts';
+import { NetworkManager, FUJI_CONFIG } from './services/networkManager.ts';
 
 declare global { interface Window { ethereum?: any; avalanche?: any; } }
 
@@ -40,7 +40,6 @@ export default function App() {
   const [isActionLoading, setIsActionLoading] = useState(false);
   const [isSandbox, setIsSandbox] = useState(false);
 
-  // Verifica se estamos em um iframe (sandbox)
   useEffect(() => {
     try {
       setIsSandbox(window.self !== window.top);
@@ -127,7 +126,6 @@ export default function App() {
     }
   };
 
-  // Funções de Game Logic (Forge, Battle, Attack) permanecem as mesmas
   const forgeHero = async () => {
     if (gameState.tokens < PACK_COST) return alert("Tokens insuficientes para forjar!");
     await executeTx(async () => {
@@ -208,12 +206,6 @@ export default function App() {
         <div className="min-h-screen flex flex-col items-center justify-center p-8 text-center bg-zinc-950 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-full h-full opacity-5 pointer-events-none battle-bg-pattern"></div>
           
-          {isSandbox && (
-            <div className="absolute top-4 left-4 right-4 bg-red-600/20 border-2 border-red-600 p-4 z-50 animate-bounce">
-               <p className="text-[6px] text-red-500 font-bold uppercase">Aviso: Preview Detectado. As carteiras Web3 podem não abrir aqui.</p>
-            </div>
-          )}
-
           <div className="mb-12 relative z-10 scale-110">
             <div className="w-20 h-20 bg-red-600 mx-auto pixel-border border-white flex items-center justify-center text-3xl font-black shadow-[0_0_40px_rgba(232,65,66,0.4)]">A</div>
             <h1 className="text-xl font-black mt-8 text-white uppercase tracking-tighter logo-glow">Arcana Pixel Quest</h1>
@@ -238,7 +230,6 @@ export default function App() {
                 <div className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
                 <span className="text-[5px] text-zinc-600 uppercase">Avalanche Bridge Active</span>
               </div>
-              <p className="text-[4px] text-zinc-700 uppercase">Recomendado: Abrir em uma nova aba fora do AI Studio</p>
             </div>
           </div>
         </div>

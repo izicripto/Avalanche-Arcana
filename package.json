@@ -3,21 +3,24 @@
   "name": "avalanche-arcana",
   "version": "1.0.0",
   "description": "A Web3-ready pixel art game concept for the Avalanche Build Games program.",
-  "main": "index.html",
+  "type": "module",
   "scripts": {
-    "start": "npx serve .",
-    "test": "echo \"Error: no test specified\" && exit 0"
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
     "@google/genai": "^1.38.0",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "ethers": "^6.13.2"
   },
   "devDependencies": {
-    "tailwindcss": "^3.4.1",
-    "typescript": "^5.0.0",
-    "serve": "^14.2.0"
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
   },
   "keywords": [
     "avalanche",
